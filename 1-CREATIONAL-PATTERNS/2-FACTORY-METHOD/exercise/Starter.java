@@ -5,6 +5,49 @@
 interface Exporter{
     public void export(String title, String content);
 }
+abstract class DocumentExport{
+    protected abstract Exporter createExporter();
+
+    public void run(String title, String content){
+        if(title == null || title.isBlank()){
+            throw  new IllegalArgumentException("Title is required");
+        }
+        if (content == null || content.isBlank()) {
+            throw new IllegalArgumentException("Content is required");
+        }
+        System.out.println("Preparing \"" + title + "\"...");
+
+        Exporter exporter = createExporter();
+
+        exporter.export(title, content);
+
+        System.out.println("Done.");    }
+}
+class PdfExport extends DocumentExport {
+    @Override
+    protected Exporter createExporter() {
+        return new PdfExporter();
+    }
+}
+class CsvExport extends DocumentExport {
+    @Override
+    protected Exporter createExporter() {
+        return new CsvExporter();
+    }
+}
+class JsonExport extends DocumentExport {
+    @Override
+    protected Exporter createExporter() {
+        return new JsonExporter();
+    }
+}
+class XmlExport extends DocumentExport {
+    @Override
+    protected Exporter createExporter() {
+        return new XmlExporter();
+    }
+}
+
 class PdfExporter implements Exporter{
     @Override
     public void export(String title, String content){
@@ -26,8 +69,6 @@ class JsonExporter implements Exporter{
         System.out.println("  {\"title\": \"" + title + "\", \"content\": \"" + content + "\"}");
     }
 }
-// Added 1 new class and 1 new case.
-// Modified 1 existing class: ExporterFactory.
 class XmlExporter implements Exporter{
     @Override
     public void export(String title, String content){
@@ -35,45 +76,20 @@ class XmlExporter implements Exporter{
         System.out.println("<report title=\"" + title + "\">" + content + "</report>");
     }
 }
-class ExporterFactory{
-    public static Exporter createExporter(String format){
-        switch (format.toUpperCase()){
-            case "PDF" :
-                return new PdfExporter();
-            case "CSV" :
-                return new CsvExporter();
-            case "JSON" :
-                return new JsonExporter();
-            case "XML" :
-                return new XmlExporter();
-            default:
-                throw  new IllegalArgumentException("Unknown export format: " + format);
-        }
-    }
-}
-class SalesReportService {
-    public void exportReport(String format, String title, String content) {
-        Exporter exporter = ExporterFactory.createExporter(format);
-        exporter.export(title, content);
-    }
-}
-
-class InvoiceService {
-    public void exportInvoice(String format, String title, String content) {
-        Exporter exporter = ExporterFactory.createExporter(format);
-        exporter.export(title, content);
-    }
-}
-
 public class Starter {
     public static void main(String[] args) {
 
-        SalesReportService salesReportService = new SalesReportService();
-        salesReportService.exportReport(
-                "JSON",
-                "Monthly Sales",
-                "Product A Product B Product C"
-        );
+        String title = "Monthly Sales";
+        String content = "Product A Product B Product C";
 
+        DocumentExport pdf = new PdfExport();
+        DocumentExport csv = new CsvExport();
+        DocumentExport json = new JsonExport();
+        DocumentExport xml = new XmlExport();
+
+        pdf.run(title, content);
+        csv.run(title, content);
+        json.run(title, content);
+        xml.run(title, content);
     }
 }
