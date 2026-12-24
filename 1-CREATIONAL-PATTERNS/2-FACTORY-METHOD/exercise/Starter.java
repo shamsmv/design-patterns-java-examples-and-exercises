@@ -21,7 +21,9 @@ abstract class DocumentExport{
 
         exporter.export(title, content);
 
-        System.out.println("Done.");    }
+        System.out.println("Done.");
+        System.out.println();
+    }
 }
 class PdfExport extends DocumentExport {
     @Override
